@@ -124,9 +124,32 @@ Toda búsqueda (interfaz, API, agente y benchmark) filtra `is_active = TRUE AND 
 
 ### 2.3 Evidencia de funcionamiento
 
-_(Insertar capturas de la interfaz: (a) documento en `queued`/`processing`, (b) `completed`, (c) documento
-desactivado que deja de aparecer en la búsqueda, (d) reactivado que vuelve a aparecer sin re-procesar,
-(e) eliminación, (f) opcional: un documento `failed` con su `error_message`.)_
+**(a) Ingesta asíncrona en curso.** Al subir los 7 documentos, la tabla (con refresco automático cada 3 s) muestra
+dos en `completed`, uno en `processing` (el worker lo está procesando) y cuatro en `queued` (esperando en Redis).
+El worker procesa un job a la vez, en orden de llegada.
+
+![Documentos en queued, processing y completed](capturas/a_queued_processing.png)
+
+**(b) Ingesta terminada.** Los 7 documentos en `completed`, cada uno con sus botones **Desactivar** y eliminar (🗑️).
+
+![Documentos en completed con sus acciones](capturas/b_completed.png)
+
+**(c) y (d) Desactivar y reactivar.** Verificado con la misma API que usa la interfaz
+(`PATCH /documents/{id}/active` y `POST /search` con `e5`, top-5), con la consulta "¿Cuántos hogares en México
+tenían acceso a internet en 2024?" sobre el documento #9 `06_INEGI_ENDUTIH_2024_es.pdf`:
+
+| Estado del documento #9 | Top-5 recuperado (documento#chunk) | `processing_ms` |
+|---|---|---|
+| Activo | 06#47, 06#28, 06#27, 06#30, 06#29 | 47,716 |
+| Desactivado | 04#58, 07#30, 07#38, 04#19, 04#17 (**ningún chunk del documento 06**) | 47,716 |
+| Reactivado | 06#47, 06#28, 06#27, 06#30, 06#29 (**idéntico al original**) | 47,716 (**sin re-procesar**) |
+
+Al desactivarlo, el documento deja de aparecer en la búsqueda. Al reactivarlo vuelve con los mismos chunks y el
+mismo `processing_ms`, porque sólo cambia `is_active` y los vectores nunca se borraron.
+
+**(e) Eliminar.** Se subió un documento de prueba (`prueba_eliminacion.txt`, #11), que pasó a `completed` con 6
+chunks. Al eliminarlo, la API respondió `{"deleted_document_id": 11, "deleted_chunks": 6, "deleted_vectors": 18}`:
+6 chunks × 3 modelos = 18 vectores borrados en cascada. El corpus volvió a tener 7 documentos.
 
 ---
 
