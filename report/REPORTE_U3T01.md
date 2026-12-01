@@ -6,7 +6,7 @@
 |---|---|---|
 | Eliana Lorely Osorio Martínez | 2309169 | Desarrollo completo (pipeline, base vectorial, interfaz, agente), juicios de relevancia y reporte |
 
-**Repositorio:** _(pegar aquí la URL del repositorio)_
+**Repositorio:** https://github.com/elianaos25/U3T01
 **Modelo U2T02 en Hugging Face:** https://huggingface.co/elianaStacks/u2t02-sentence-embedder
 **Fecha:** 1 de diciembre de 2026
 
