@@ -1,0 +1,48 @@
+{
+  "base_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "repo_id": "elianaStacks/u2t02-sentence-embedder",
+  "embedding_dim": 384,
+  "max_seq_length": 256,
+  "epochs": 3,
+  "batch_size": 16,
+  "learning_rate": 3e-05,
+  "seed": 42,
+  "device": "CPU",
+  "train_seconds": 99.6,
+  "n_train": 48,
+  "before": {
+    "n_eval": 12,
+    "mean_cos_pos": 0.6014,
+    "mean_cos_neg": 0.3067,
+    "margin": 0.2948,
+    "triplet_accuracy": 0.9167,
+    "acc_at_1": 0.9167,
+    "mrr": 0.9583
+  },
+  "after": {
+    "n_eval": 12,
+    "mean_cos_pos": 0.6139,
+    "mean_cos_neg": 0.29,
+    "margin": 0.3239,
+    "triplet_accuracy": 0.9167,
+    "acc_at_1": 0.8333,
+    "mrr": 0.9167
+  },
+  "sanity_pairs": [
+    {
+      "text_a": "¿Qué mide la cobertura 4G?",
+      "text_b": "Population covered by at least a 4G/LTE mobile network",
+      "cosine": 0.516
+    },
+    {
+      "text_a": "búsqueda semántica con embeddings",
+      "text_b": "semantic search retrieves passages by meaning",
+      "cosine": 0.7152
+    },
+    {
+      "text_a": "gasto en investigación y desarrollo",
+      "text_b": "receta de pastel de chocolate con nueces",
+      "cosine": -0.0354
+    }
+  ]
+}

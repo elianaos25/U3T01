@@ -1,0 +1,30 @@
+# Secretos
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Artefactos del modelo U2T02 (se publican en Hugging Face Hub, no en git)
+u2t02/output/
+*.safetensors
+*.bin
+
+# Datos en tiempo de ejecución
+data/uploads/*
+!data/uploads/.gitkeep
+# evaluation/results/ se versiona: contiene la tabla del benchmark y demás entregables
+
+# Corpus: PDFs públicos pesados (~50 MB); se descargan con las ligas de corpus/README.md
+corpus/*.pdf
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

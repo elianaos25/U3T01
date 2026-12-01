@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juicios de relevancia</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1c2430; --muted:#5d6b7a; --line:#dde3ea; --yes:#1f7a4d; --no:#a33a2c; --accent:#2c5aa0; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width: 860px; margin: 0 auto; padding: 20px 20px 40px; }
+  header { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  h1 { font-size:18px; margin:0; flex:1; }
+  .bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin:12px 0 18px; }
+  .bar > div { height:100%; background:var(--accent); width:0; transition:width .15s; }
+  .meta { color:var(--muted); font-size:14px; }
+  .query { background:#eaf0f9; border-left:4px solid var(--accent); padding:12px 16px; border-radius:6px; margin-bottom:14px; }
+  .query .label, .chunk .label { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .query .text { font-size:20px; font-weight:600; }
+  .chunk { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:14px 16px; min-height:180px; }
+  .chunk .text { font-size:17px; white-space:pre-wrap; }
+  .actions { display:flex; gap:12px; margin:16px 0; flex-wrap:wrap; }
+  button { font:inherit; border:1px solid var(--line); background:var(--card); border-radius:6px; padding:10px 16px; cursor:pointer; }
+  button.yes { background:var(--yes); color:#fff; border-color:var(--yes); flex:1; font-weight:600; }
+  button.no { background:var(--no); color:#fff; border-color:var(--no); flex:1; font-weight:600; }
+  button.sel { outline:3px solid var(--ink); outline-offset:2px; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  kbd { font:12px ui-monospace, monospace; background:rgba(255,255,255,.25); border-radius:3px; padding:1px 5px; margin-left:6px; }
+  .nav { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .help { color:var(--muted); font-size:14px; margin-top:22px; border-top:1px solid var(--line); padding-top:12px; }
+  .done { background:#e7f5ec; border:1px solid #b9e0c8; padding:12px 16px; border-radius:6px; margin:12px 0; display:none; }
+  .judges { background:#fff7e6; border:1px solid #f0d9a8; border-radius:6px; padding:10px 16px; margin-bottom:14px; font-size:15px; }
+  #loader { background:var(--card); border:2px dashed var(--line); border-radius:8px; padding:30px; text-align:center; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="title">Juicios de relevancia</h1>
+    <span class="meta" id="count"></span>
+    <button class="primary" id="export" disabled>Descargar CSV</button>
+  </header>
+  <div class="bar"><div id="progress"></div></div>
+
+  <div id="loader">
+    <p>Selecciona <code>evaluation/judging/juez_1.csv</code> (juicios) o <code>evaluation/judging/desacuerdos.csv</code> (resolver desacuerdos)</p>
+    <input type="file" id="file" accept=".csv">
+  </div>
+
+  <section id="app" hidden>
+    <div class="done" id="done">Terminaste. Presiona <strong id="donebtn">Descargar CSV</strong>.</div>
+    <div class="query">
+      <div class="label" id="qmeta"></div>
+      <div class="text" id="qtext"></div>
+    </div>
+    <div class="judges" id="judges" hidden></div>
+    <div class="chunk">
+      <div class="label" id="cmeta"></div>
+      <div class="text" id="ctext"></div>
+    </div>
+    <div class="actions">
+      <button class="yes" id="b1">1 · Relevante: responde (total o parcialmente)<kbd>1</kbd></button>
+      <button class="no" id="b0">0 · No relevante<kbd>0</kbd></button>
+    </div>
+    <div class="nav">
+      <button id="prev">← Anterior</button>
+      <button id="next">Siguiente →</button>
+      <button id="nextEmpty">Ir al siguiente sin juzgar</button>
+    </div>
+    <div class="help">
+      <strong>Criterio.</strong> 1 si el chunk contiene información que responde la consulta, total o parcialmente,
+      de forma directa (el dato, la explicación o la definición que se pide). 0 si sólo menciona el tema o palabras
+      de la consulta sin responder. El idioma no importa. Dato de otro país u otro año → 0.<br>
+      <strong>Teclas:</strong> 1 / 0 juzgan y avanzan · ← → navegan. El avance se guarda solo en este navegador:
+      puedes cerrar la página y volver a abrirla con el mismo archivo.
+    </div>
+  </section>
+</main>
+<script>
+const SEP = ";";
+let COLS = [], LABEL = "relevante", STORE = "u3t01_juez1_labels", OUTNAME = "juez_1.csv", RESOLVE = false;
+let rows = [], labels = {}, i = 0;
+const $ = id => document.getElementById(id);
+
+function parseCSV(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  const sep = (text.split(/\r?\n/, 1)[0].split(";").length >= text.split(/\r?\n/, 1)[0].split(",").length) ? ";" : ",";
+  const out = []; let row = [], field = "", q = false;
+  for (let k = 0; k < text.length; k++) {
+    const ch = text[k];
+    if (q) {
+      if (ch === '"') { if (text[k+1] === '"') { field += '"'; k++; } else q = false; }
+      else field += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === sep) { row.push(field); field = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[k+1] === "\n") k++;
+      row.push(field); field = ""; if (row.length > 1) out.push(row); row = [];
+    } else field += ch;
+  }
+  if (field !== "" || row.length) { row.push(field); out.push(row); }
+  const head = out.shift();
+  COLS = head;
+  return out.map(r => Object.fromEntries(head.map((h, j) => [h, r[j] ?? ""])));
+}
+
+function key(r) { return r.query_id + "|" + r.documento + "|" + r.chunk; }
+function judged() { return rows.filter(r => labels[key(r)] !== undefined).length; }
+
+function render() {
+  const r = rows[i];
+  const prevQ = i > 0 ? rows[i-1].query_id : null;
+  const inQ = rows.filter(x => x.query_id === r.query_id);
+  const pos = inQ.indexOf(r) + 1;
+  $("qmeta").textContent = `Consulta ${r.query_id} · chunk ${pos} de ${inQ.length} de esta consulta` + (prevQ && prevQ !== r.query_id ? "  ·  ¡consulta nueva!" : "");
+  $("qtext").textContent = r.consulta;
+  $("cmeta").textContent = `${r.documento} · Chunk #${r.chunk}` + (r.item ? ` · item ${r.item}` : "");
+  if (RESOLVE) $("judges").innerHTML = `<b>Tu juicio:</b> ${r.juez_1} &nbsp;·&nbsp; <b>LLM:</b> ${r.juez_2} &nbsp;·&nbsp; <b>Razón del LLM:</b> ${r.razon_juez_2.replace(/</g,"&lt;") || "—"}<br><b>Decisión final</b> (1 o 0):`;
+  $("ctext").textContent = r.texto_del_chunk;
+  const v = labels[key(r)];
+  $("b1").classList.toggle("sel", v === 1);
+  $("b0").classList.toggle("sel", v === 0);
+  const n = judged();
+  $("count").textContent = `${n} / ${rows.length} juzgados · item ${i+1}`;
+  $("progress").style.width = (100 * n / rows.length) + "%";
+  $("done").style.display = n === rows.length ? "block" : "none";
+  $("export").disabled = n === 0;
+}
+
+function setLabel(v) {
+  labels[key(rows[i])] = v;
+  localStorage.setItem(STORE, JSON.stringify(labels));
+  if (i < rows.length - 1) i++;
+  render();
+}
+
+function exportCSV() {
+  const missing = rows.length - judged();
+  if (missing && !confirm(`Faltan ${missing} chunks por juzgar. ¿Descargar de todos modos?`)) return;
+  const esc = s => /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  const lines = [COLS.join(SEP)].concat(rows.map(r => {
+    const v = labels[key(r)];
+    return COLS.map(c => esc(c === LABEL ? (v === undefined ? "" : String(v)) : String(r[c] ?? ""))).join(SEP);
+  }));
+  const blob = new Blob(["﻿" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = OUTNAME; a.click();
+}
+
+$("file").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  rows = parseCSV(await f.text());
+  if (!rows.length || !("texto_del_chunk" in rows[0])) { alert("Ese archivo no es juez_1.csv ni desacuerdos.csv"); rows = []; return; }
+  if (rows.some(r => r.razon_llm !== undefined)) { alert("Ese es el archivo del LLM (juez_2). Abre juez_1.csv o desacuerdos.csv."); rows = []; return; }
+  RESOLVE = COLS.includes("final");
+  if (RESOLVE) { LABEL = "final"; STORE = "u3t01_desacuerdos_labels"; OUTNAME = "desacuerdos.csv"; }
+  labels = JSON.parse(localStorage.getItem(STORE) || "{}");
+  $("title").textContent = RESOLVE ? "Resolver desacuerdos" : "Juicios de relevancia · Juez 1";
+  $("export").textContent = $("donebtn").textContent = "Descargar " + OUTNAME;
+  $("judges").hidden = !RESOLVE;
+  rows.forEach(r => { if ((r[LABEL] || "").trim() !== "" && labels[key(r)] === undefined) labels[key(r)] = +r[LABEL]; });
+  const first = rows.findIndex(r => labels[key(r)] === undefined);
+  i = first === -1 ? 0 : first;
+  $("loader").hidden = true; $("app").hidden = false; render();
+});
+$("b1").onclick = () => setLabel(1);
+$("b0").onclick = () => setLabel(0);
+$("prev").onclick = () => { if (i > 0) { i--; render(); } };
+$("next").onclick = () => { if (i < rows.length - 1) { i++; render(); } };
+$("nextEmpty").onclick = () => { const j = rows.findIndex(r => labels[key(r)] === undefined); if (j !== -1) { i = j; render(); } };
+$("export").onclick = exportCSV;
+document.addEventListener("keydown", e => {
+  if (!rows.length) return;
+  if (e.key === "1") setLabel(1);
+  else if (e.key === "0") setLabel(0);
+  else if (e.key === "ArrowLeft") $("prev").click();
+  else if (e.key === "ArrowRight") $("next").click();
+});
+</script>
+</body>
+</html>

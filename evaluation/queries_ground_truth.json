@@ -1,0 +1,656 @@
+{
+  "version": 1,
+  "corpus_domain": "Economía digital y telecomunicaciones: 7 reportes públicos de ITU, GSMA, INEGI y CEPAL (4 en inglés, 3 en español)",
+  "protocol": {
+    "relevance_unit": "chunk (identificado por filename + chunk_index; el chunking es determinista, así que el par es estable mientras no cambien CHUNK_SIZE_WORDS/CHUNK_OVERLAP_WORDS)",
+    "relevance_scale": "binaria: 1 = el chunk contiene información que responde la consulta total o parcialmente; 0 = no la contiene (mencionar el tema sin responder cuenta como 0)",
+    "pooling": "Para cada consulta se juzga la UNIÓN de los top-5 de las 5 configuraciones (custom, symmetric, e5, e5_wrong_noprefix, e5_wrong_inverted): python -m evaluation.benchmark pool. Así ninguna configuración se evalúa sólo con chunks que ella misma eligió.",
+    "judges": "Dos integrantes del equipo juzgan cada chunk de forma independiente (judge_1, judge_2) sin ver qué configuración lo recuperó ni su score.",
+    "disagreement_resolution": "Si judge_1 != judge_2 los dos jueces discuten con el texto del chunk a la vista; si no hay acuerdo decide un tercer integrante. El valor acordado se escribe en 'final'. Se reporta el acuerdo inicial (porcentaje y kappa de Cohen) que calcula benchmark.py.",
+    "chunks_reviewed": "Se reporta automáticamente: total de chunks juzgados y promedio por consulta (salida de 'pool' y de 'run').",
+    "queries_without_relevant": "Las consultas sin ningún chunk relevante (p. ej. out_of_corpus) se excluyen del promedio de métricas de recuperación y se usan para evaluar si el agente se abstiene.",
+    "metrics": "Recall@5, MRR@5 y nDCG@5 (ganancia binaria, descuento log2(rank+1)); promedio macro sobre consultas con al menos un relevante."
+  },
+  "workflow": [
+    "1. Subir el corpus (5-12 documentos) y esperar a que todos estén 'completed' y activos.",
+    "2. docker compose exec api python -m evaluation.benchmark pool       -> crea evaluation/judgments_pool.json",
+    "3. Los jueces llenan judge_1, judge_2 y final (0/1) en judgments_pool.json.",
+    "4. docker compose exec api python -m evaluation.benchmark apply      -> copia los final=1 a 'relevant' de este archivo",
+    "5. docker compose exec api python -m evaluation.benchmark run        -> evaluation/results/benchmark_*.{md,csv,json}"
+  ],
+  "queries": [
+    {
+      "id": "q01",
+      "query": "¿Por qué una alta cobertura 4G no garantiza que la población use Internet?",
+      "language": "es",
+      "type": "conceptual",
+      "relevant": [
+        {
+          "filename": "02_GSMA_Mobile_Internet_Connectivity_2025_Overview_en.pdf",
+          "chunk_index": 21
+        },
+        {
+          "filename": "04_ITU_Informe_Conectividad_Global_2022_Resumen_es.pdf",
+          "chunk_index": 11
+        },
+        {
+          "filename": "04_ITU_Informe_Conectividad_Global_2022_Resumen_es.pdf",
+          "chunk_index": 15
+        },
+        {
+          "filename": "04_ITU_Informe_Conectividad_Global_2022_Resumen_es.pdf",
+          "chunk_index": 16
+        },
+        {
+          "filename": "04_ITU_Informe_Conectividad_Global_2022_Resumen_es.pdf",
+          "chunk_index": 18
+        },
+        {
+          "filename": "07_CEPAL_Avances_en_el_desarrollo_de_las_TIC_es.pdf",
+          "chunk_index": 55
+        },
+        {
+          "filename": "07_CEPAL_Avances_en_el_desarrollo_de_las_TIC_es.pdf",
+          "chunk_index": 24
+        },
+        {
+          "filename": "04_ITU_Informe_Conectividad_Global_2022_Resumen_es.pdf",
+          "chunk_index": 19
+        }
+      ]
+    },
+    {
+      "id": "q02",
+      "query": "What share of the population uses the Internet in Mexico?",
+      "language": "en",
+      "type": "factual",
+      "relevant": [
+        {
+          "filename": "06_INEGI_ENDUTIH_2024_es.pdf",
+          "chunk_index": 27
+        },
+        {
+          "filename": "06_INEGI_ENDUTIH_2024_es.pdf",
+          "chunk_index": 26
+        },
+        {
+          "filename": "06_INEGI_ENDUTIH_2024_es.pdf",
+          "chunk_index": 36
+        },
+        {
+          "filename": "04_ITU_Informe_Conectividad_Global_2022_Resumen_es.pdf",
+          "chunk_index": 58
+        }
+      ]
+    },
+    {
+      "id": "q03",
+      "query": "¿Cómo se mide la asequibilidad de la banda ancha móvil?",
+      "language": "es",
+      "type": "cross-lingual",
+      "relevant": [
+        {
+          "filename": "02_GSMA_Mobile_Internet_Connectivity_2025_Overview_en.pdf",
+          "chunk_index": 23
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 507
+        },
+        {
+          "filename": "01_ITU_Facts_and_Figures_2024_en.pdf",
+          "chunk_index": 105
+        },
+        {
+          "filename": "06_INEGI_ENDUTIH_2024_es.pdf",
+          "chunk_index": 40
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 504
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 505
+        },
+        {
+          "filename": "07_CEPAL_Avances_en_el_desarrollo_de_las_TIC_es.pdf",
+          "chunk_index": 56
+        },
+        {
+          "filename": "07_CEPAL_Avances_en_el_desarrollo_de_las_TIC_es.pdf",
+          "chunk_index": 57
+        },
+        {
+          "filename": "04_ITU_Informe_Conectividad_Global_2022_Resumen_es.pdf",
+          "chunk_index": 40
+        },
+        {
+          "filename": "04_ITU_Informe_Conectividad_Global_2022_Resumen_es.pdf",
+          "chunk_index": 37
+        },
+        {
+          "filename": "07_CEPAL_Avances_en_el_desarrollo_de_las_TIC_es.pdf",
+          "chunk_index": 55
+        }
+      ]
+    },
+    {
+      "id": "q04",
+      "query": "What does universal and meaningful connectivity mean beyond simply having Internet access?",
+      "language": "en",
+      "type": "conceptual",
+      "relevant": [
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 37
+        },
+        {
+          "filename": "04_ITU_Informe_Conectividad_Global_2022_Resumen_es.pdf",
+          "chunk_index": 12
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 136
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 13
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 162
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 89
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 163
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 88
+        }
+      ]
+    },
+    {
+      "id": "q05",
+      "query": "canasta de datos móviles 2% del INB per cápita",
+      "language": "es",
+      "type": "keyword",
+      "relevant": [
+        {
+          "filename": "01_ITU_Facts_and_Figures_2024_en.pdf",
+          "chunk_index": 11
+        }
+      ]
+    },
+    {
+      "id": "q06",
+      "query": "¿Por qué el desarrollo de las TIC en los países de América Latina ha sido tan dispar?",
+      "language": "es",
+      "type": "conceptual",
+      "relevant": [
+        {
+          "filename": "07_CEPAL_Avances_en_el_desarrollo_de_las_TIC_es.pdf",
+          "chunk_index": 71
+        },
+        {
+          "filename": "07_CEPAL_Avances_en_el_desarrollo_de_las_TIC_es.pdf",
+          "chunk_index": 11
+        },
+        {
+          "filename": "07_CEPAL_Avances_en_el_desarrollo_de_las_TIC_es.pdf",
+          "chunk_index": 2
+        },
+        {
+          "filename": "07_CEPAL_Avances_en_el_desarrollo_de_las_TIC_es.pdf",
+          "chunk_index": 16
+        },
+        {
+          "filename": "07_CEPAL_Avances_en_el_desarrollo_de_las_TIC_es.pdf",
+          "chunk_index": 10
+        },
+        {
+          "filename": "07_CEPAL_Avances_en_el_desarrollo_de_las_TIC_es.pdf",
+          "chunk_index": 18
+        },
+        {
+          "filename": "07_CEPAL_Avances_en_el_desarrollo_de_las_TIC_es.pdf",
+          "chunk_index": 77
+        },
+        {
+          "filename": "07_CEPAL_Avances_en_el_desarrollo_de_las_TIC_es.pdf",
+          "chunk_index": 1
+        }
+      ]
+    },
+    {
+      "id": "q07",
+      "query": "How many registered mobile money accounts are there worldwide?",
+      "language": "en",
+      "type": "factual",
+      "relevant": [
+        {
+          "filename": "03_GSMA_Mobile_Money_2024_Executive_Summary_en.pdf",
+          "chunk_index": 4
+        },
+        {
+          "filename": "03_GSMA_Mobile_Money_2024_Executive_Summary_en.pdf",
+          "chunk_index": 12
+        },
+        {
+          "filename": "03_GSMA_Mobile_Money_2024_Executive_Summary_en.pdf",
+          "chunk_index": 21
+        },
+        {
+          "filename": "03_GSMA_Mobile_Money_2024_Executive_Summary_en.pdf",
+          "chunk_index": 17
+        },
+        {
+          "filename": "03_GSMA_Mobile_Money_2024_Executive_Summary_en.pdf",
+          "chunk_index": 18
+        },
+        {
+          "filename": "03_GSMA_Mobile_Money_2024_Executive_Summary_en.pdf",
+          "chunk_index": 29
+        },
+        {
+          "filename": "03_GSMA_Mobile_Money_2024_Executive_Summary_en.pdf",
+          "chunk_index": 14
+        },
+        {
+          "filename": "03_GSMA_Mobile_Money_2024_Executive_Summary_en.pdf",
+          "chunk_index": 33
+        }
+      ]
+    },
+    {
+      "id": "q08",
+      "query": "¿Qué factores limitan la expansión de los centros de datos?",
+      "language": "es",
+      "type": "conceptual",
+      "relevant": [
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 427
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 426
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 60
+        },
+        {
+          "filename": "04_ITU_Informe_Conectividad_Global_2022_Resumen_es.pdf",
+          "chunk_index": 35
+        },
+        {
+          "filename": "07_CEPAL_Avances_en_el_desarrollo_de_las_TIC_es.pdf",
+          "chunk_index": 24
+        },
+        {
+          "filename": "04_ITU_Informe_Conectividad_Global_2022_Resumen_es.pdf",
+          "chunk_index": 36
+        },
+        {
+          "filename": "04_ITU_Informe_Conectividad_Global_2022_Resumen_es.pdf",
+          "chunk_index": 34
+        },
+        {
+          "filename": "07_CEPAL_Avances_en_el_desarrollo_de_las_TIC_es.pdf",
+          "chunk_index": 52
+        },
+        {
+          "filename": "07_CEPAL_Avances_en_el_desarrollo_de_las_TIC_es.pdf",
+          "chunk_index": 59
+        }
+      ]
+    },
+    {
+      "id": "q09",
+      "query": "How do governments finance connectivity in rural areas?",
+      "language": "en",
+      "type": "cross-lingual",
+      "relevant": [
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 551
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 528
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 533
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 529
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 561
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 544
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 347
+        }
+      ]
+    },
+    {
+      "id": "q10",
+      "query": "¿Cuántos hogares en México tenían acceso a internet en 2024?",
+      "language": "es",
+      "type": "factual",
+      "relevant": [
+        {
+          "filename": "06_INEGI_ENDUTIH_2024_es.pdf",
+          "chunk_index": 27
+        },
+        {
+          "filename": "06_INEGI_ENDUTIH_2024_es.pdf",
+          "chunk_index": 47
+        },
+        {
+          "filename": "06_INEGI_ENDUTIH_2024_es.pdf",
+          "chunk_index": 48
+        },
+        {
+          "filename": "06_INEGI_ENDUTIH_2024_es.pdf",
+          "chunk_index": 28
+        },
+        {
+          "filename": "06_INEGI_ENDUTIH_2024_es.pdf",
+          "chunk_index": 29
+        },
+        {
+          "filename": "06_INEGI_ENDUTIH_2024_es.pdf",
+          "chunk_index": 17
+        }
+      ]
+    },
+    {
+      "id": "q11",
+      "query": "FTTH fibre deployment",
+      "language": "en",
+      "type": "keyword",
+      "relevant": [
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 210
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 211
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 527
+        }
+      ]
+    },
+    {
+      "id": "q12",
+      "query": "¿Qué habilidades digitales necesita la población para aprovechar Internet?",
+      "language": "es",
+      "type": "conceptual",
+      "relevant": [
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 79
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 724
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 713
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 708
+        },
+        {
+          "filename": "04_ITU_Informe_Conectividad_Global_2022_Resumen_es.pdf",
+          "chunk_index": 59
+        },
+        {
+          "filename": "04_ITU_Informe_Conectividad_Global_2022_Resumen_es.pdf",
+          "chunk_index": 60
+        }
+      ]
+    },
+    {
+      "id": "q13",
+      "query": "How does 5G differ from 4G in latency and capacity?",
+      "language": "en",
+      "type": "conceptual",
+      "relevant": []
+    },
+    {
+      "id": "q14",
+      "query": "¿Qué riesgos de ciberseguridad enfrentan los operadores de telecomunicaciones?",
+      "language": "es",
+      "type": "cross-lingual",
+      "relevant": [
+        {
+          "filename": "04_ITU_Informe_Conectividad_Global_2022_Resumen_es.pdf",
+          "chunk_index": 56
+        }
+      ]
+    },
+    {
+      "id": "q15",
+      "query": "Why does the gender gap in Internet use persist in low-income countries?",
+      "language": "en",
+      "type": "conceptual",
+      "relevant": [
+        {
+          "filename": "04_ITU_Informe_Conectividad_Global_2022_Resumen_es.pdf",
+          "chunk_index": 17
+        },
+        {
+          "filename": "02_GSMA_Mobile_Internet_Connectivity_2025_Overview_en.pdf",
+          "chunk_index": 39
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 190
+        },
+        {
+          "filename": "02_GSMA_Mobile_Internet_Connectivity_2025_Overview_en.pdf",
+          "chunk_index": 38
+        },
+        {
+          "filename": "01_ITU_Facts_and_Figures_2024_en.pdf",
+          "chunk_index": 20
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 47
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 332
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 708
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 62
+        },
+        {
+          "filename": "01_ITU_Facts_and_Figures_2024_en.pdf",
+          "chunk_index": 65
+        }
+      ]
+    },
+    {
+      "id": "q16",
+      "query": "licitación de espectro radioeléctrico",
+      "language": "es",
+      "type": "keyword",
+      "relevant": []
+    },
+    {
+      "id": "q17",
+      "query": "How does mobile money support financial inclusion?",
+      "language": "en",
+      "type": "conceptual",
+      "relevant": [
+        {
+          "filename": "03_GSMA_Mobile_Money_2024_Executive_Summary_en.pdf",
+          "chunk_index": 29
+        },
+        {
+          "filename": "03_GSMA_Mobile_Money_2024_Executive_Summary_en.pdf",
+          "chunk_index": 17
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 113
+        },
+        {
+          "filename": "03_GSMA_Mobile_Money_2024_Executive_Summary_en.pdf",
+          "chunk_index": 16
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 123
+        },
+        {
+          "filename": "03_GSMA_Mobile_Money_2024_Executive_Summary_en.pdf",
+          "chunk_index": 3
+        }
+      ]
+    },
+    {
+      "id": "q18",
+      "query": "¿Por qué el costo de los teléfonos inteligentes frena la adopción de Internet móvil?",
+      "language": "es",
+      "type": "conceptual",
+      "relevant": [
+        {
+          "filename": "02_GSMA_Mobile_Internet_Connectivity_2025_Overview_en.pdf",
+          "chunk_index": 22
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 245
+        },
+        {
+          "filename": "02_GSMA_Mobile_Internet_Connectivity_2025_Overview_en.pdf",
+          "chunk_index": 85
+        },
+        {
+          "filename": "02_GSMA_Mobile_Internet_Connectivity_2025_Overview_en.pdf",
+          "chunk_index": 76
+        },
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 244
+        },
+        {
+          "filename": "04_ITU_Informe_Conectividad_Global_2022_Resumen_es.pdf",
+          "chunk_index": 19
+        },
+        {
+          "filename": "04_ITU_Informe_Conectividad_Global_2022_Resumen_es.pdf",
+          "chunk_index": 25
+        },
+        {
+          "filename": "07_CEPAL_Avances_en_el_desarrollo_de_las_TIC_es.pdf",
+          "chunk_index": 56
+        },
+        {
+          "filename": "04_ITU_Informe_Conectividad_Global_2022_Resumen_es.pdf",
+          "chunk_index": 11
+        },
+        {
+          "filename": "04_ITU_Informe_Conectividad_Global_2022_Resumen_es.pdf",
+          "chunk_index": 37
+        }
+      ]
+    },
+    {
+      "id": "q19",
+      "query": "How many people worldwide were still offline in 2024?",
+      "language": "en",
+      "type": "factual",
+      "relevant": [
+        {
+          "filename": "05_ITU_Global_Connectivity_Report_2022_en.pdf",
+          "chunk_index": 185
+        },
+        {
+          "filename": "02_GSMA_Mobile_Internet_Connectivity_2025_Overview_en.pdf",
+          "chunk_index": 28
+        },
+        {
+          "filename": "01_ITU_Facts_and_Figures_2024_en.pdf",
+          "chunk_index": 15
+        },
+        {
+          "filename": "02_GSMA_Mobile_Internet_Connectivity_2025_Overview_en.pdf",
+          "chunk_index": 18
+        }
+      ]
+    },
+    {
+      "id": "q20",
+      "query": "¿En qué estados de México navega más gente en la red y en cuáles menos?",
+      "language": "es",
+      "type": "paraphrase",
+      "relevant": [
+        {
+          "filename": "06_INEGI_ENDUTIH_2024_es.pdf",
+          "chunk_index": 27
+        },
+        {
+          "filename": "06_INEGI_ENDUTIH_2024_es.pdf",
+          "chunk_index": 47
+        },
+        {
+          "filename": "06_INEGI_ENDUTIH_2024_es.pdf",
+          "chunk_index": 30
+        },
+        {
+          "filename": "06_INEGI_ENDUTIH_2024_es.pdf",
+          "chunk_index": 29
+        },
+        {
+          "filename": "06_INEGI_ENDUTIH_2024_es.pdf",
+          "chunk_index": 26
+        }
+      ]
+    },
+    {
+      "id": "q21",
+      "query": "What will be the price of a 5G smartphone in Finland in 2035?",
+      "language": "en",
+      "type": "out_of_corpus",
+      "relevant": []
+    }
+  ],
+  "judgment_stats": {
+    "chunks_judged": 261,
+    "chunks_without_final": 0,
+    "chunks_with_two_judges": 261,
+    "initial_agreement": 0.5632,
+    "cohen_kappa": 0.1846,
+    "disagreements_resolved": 114
+  }
+}

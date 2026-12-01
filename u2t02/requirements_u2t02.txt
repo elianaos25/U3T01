@@ -1,0 +1,12 @@
+# Entorno de entrenamiento U2T02 (Python 3.10-3.12).
+# CPU:   pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+#        pip install -r requirements_u2t02.txt
+# Colab: conserva el torch con CUDA ya instalado; borra la línea "torch==..." y ejecuta
+#        pip install -r requirements_u2t02.txt
+torch==2.5.1
+sentence-transformers==3.3.1
+transformers==4.47.1
+datasets==3.2.0
+accelerate==1.2.1
+huggingface_hub==0.27.0
+numpy==1.26.4
